@@ -74,6 +74,7 @@
   <script>
     let currentPincode = localStorage.getItem('qc_pincode') || '560038';
     let currentLoc = localStorage.getItem('qc_loc') || 'Indiranagar, Bengaluru';
+    const API_BASE_URL = 'https://quickcompare-app-oew9.onrender.com';
 
     document.getElementById('locText').innerText = currentLoc;
     document.getElementById('pincodeBadge').innerText = currentPincode;
@@ -206,31 +207,24 @@
       }).join('');
     }
 
-    function doSearch() {
+    async function doSearch() {
       const q = document.getElementById('searchInput').value.trim();
-      if (!q) {
-        renderItems(DEFAULT_DATA);
-        return;
-      }
-      
-      const filtered = DEFAULT_DATA.filter(item => item.name.toLowerCase().includes(q.toLowerCase()));
-      if (filtered.length > 0) {
-        renderItems(filtered);
-      } else {
-        // Fallback simulated dynamic query result
-        renderItems([
-          {
-            name: q.charAt(0).toUpperCase() + q.slice(1),
-            weight: "Standard Pack",
-            mrp: 199,
-            image: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&auto=format&fit=crop&q=80",
-            stores: {
-              instamart: { price: 169, time: "14 mins" },
-              blinkit: { price: 179, time: "11 mins" },
-              zepto: { price: 185, time: "8 mins" }
-            }
-          }
-        ]);
+      const container = document.getElementById('resultsList');
+      container.innerHTML = '<div class="text-center py-10 text-emerald-400 text-xs font-semibold animate-pulse"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Blinkit, Zepto और Instamart से लाइव रेट निकाल रहे हैं...</div>';
+
+      try {
+        const url = `${API_BASE_URL}/api/search?q=${encodeURIComponent(q)}&pincode=${currentPincode}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.items && data.items.length > 0) {
+          renderItems(data.items);
+        } else {
+          renderItems(DEFAULT_DATA);
+        }
+      } catch (err) {
+        console.error("API Fetch Error, using fallback:", err);
+        const filtered = DEFAULT_DATA.filter(item => item.name.toLowerCase().includes(q.toLowerCase()));
+        renderItems(filtered.length > 0 ? filtered : DEFAULT_DATA);
       }
     }
 
