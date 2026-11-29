@@ -33,6 +33,8 @@ jobs:
           npx cap add android || true
           npx cap copy android
           npx cap sync android
+          # Resolve Kotlin duplicate stdlib class conflict
+          echo "configurations.all { exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'; exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8' }" >> android/app/build.gradle
 
       - name: 🛠️ Build APK (Installable on Phone)
         run: |
