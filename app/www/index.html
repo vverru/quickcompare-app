@@ -10,62 +10,134 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glow-border { box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-20 select-none">
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24 select-none">
 
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
-    <div class="flex items-center justify-between text-xs text-slate-400">
-      <div class="flex items-center gap-1.5 text-emerald-400 font-medium cursor-pointer" onclick="changeLocation()">
-        <i class="fa-solid fa-location-dot"></i>
-        <span id="locText" class="text-slate-200 font-semibold truncate max-w-[200px]">Indiranagar, Bengaluru</span>
-        <span id="pincodeBadge" class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">560038</span>
+  <!-- Top Location & Profile Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 pt-3 pb-2.5">
+    <div class="flex items-center justify-between text-xs">
+      <div class="flex items-center gap-1.5 cursor-pointer" onclick="changeLocation()">
+        <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+          <i class="fa-solid fa-location-dot"></i>
+        </span>
+        <div>
+          <div class="text-[10px] text-slate-400 font-medium">Delivering to</div>
+          <div class="flex items-center gap-1">
+            <span id="locText" class="text-white font-bold truncate max-w-[170px]">Indiranagar, Bengaluru</span>
+            <span id="pincodeBadge" class="text-[10px] bg-slate-800 text-emerald-400 px-1.5 py-0.2 rounded font-semibold border border-slate-700">560038</span>
+          </div>
+        </div>
       </div>
-      <button onclick="changeLocation()" class="text-xs text-emerald-400 font-semibold">Change</button>
+      <button onclick="changeLocation()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700 font-semibold">
+        Change
+      </button>
     </div>
 
-    <!-- Search Bar -->
+    <!-- Smart Search Bar -->
     <div class="mt-2.5 relative flex items-center gap-2">
       <div class="relative flex-1">
         <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-        <input id="searchInput" type="text" placeholder="Search butter, milk, oil, atta..." 
-               class="w-full bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-xl pl-8 pr-4 py-2 text-xs text-white focus:outline-none transition-colors"
+        <input id="searchInput" type="text" placeholder="Search coconut, milk, maggi, atta..." 
+               class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl pl-8 pr-4 py-2 text-xs text-white focus:outline-none transition-all shadow-inner"
                onkeypress="if(event.key === 'Enter') doSearch()">
       </div>
-      <button onclick="doSearch()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-2 rounded-xl text-xs font-bold">
+      <button onclick="doSearch()" class="bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black shadow-md shadow-emerald-500/20 active:scale-95 transition-transform">
         Find
       </button>
     </div>
+
+    <!-- Category Pills (Horizontal Scroll) -->
+    <div class="flex space-x-2 overflow-x-auto no-scrollbar mt-2.5 pt-0.5 text-xs font-medium">
+      <button onclick="filterCategory('All')" class="cat-pill bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm">All</button>
+      <button onclick="filterCategory('Fruits & Veggies')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🥥 Coconut & Fruits</button>
+      <button onclick="filterCategory('Dairy')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🥛 Milk & Butter</button>
+      <button onclick="filterCategory('Snacks')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🍜 Maggi & Drinks</button>
+      <button onclick="filterCategory('Staples')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🌾 Atta & Oil</button>
+    </div>
   </header>
 
-  <!-- Notification Bar -->
-  <div id="banner" class="px-4 mt-3">
-    <div class="bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-500/40 rounded-xl p-2.5 flex items-center justify-between text-xs">
-      <span class="text-emerald-300 font-medium flex items-center gap-1.5">
-        <i class="fa-solid fa-bolt text-amber-400"></i> Comparing Instamart, Blinkit & Zepto Live!
+  <!-- Live Comparison Status Banner -->
+  <div class="px-4 mt-3">
+    <div class="bg-gradient-to-r from-slate-900 via-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-xl px-3 py-2 flex items-center justify-between text-xs shadow-lg">
+      <span class="text-slate-200 font-semibold flex items-center gap-2">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        Blinkit, Zepto & Instamart Live Prices
       </span>
-      <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-bold uppercase">Active</span>
+      <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">LIVE SYNC</span>
+    </div>
+  </div>
+
+  <!-- Recommended Quick Picks (Horizontal Carousel) -->
+  <div class="mt-4 px-4">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="text-xs font-black tracking-wider uppercase text-slate-300 flex items-center gap-1.5">
+        <i class="fa-solid fa-fire text-amber-400"></i> Top Recommended Items
+      </h3>
+      <span class="text-[10px] text-slate-400">Tap to compare</span>
+    </div>
+    <div class="flex space-x-2.5 overflow-x-auto no-scrollbar pb-1">
+      <div onclick="quickSearch('Coconut')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
+        <img src="https://images.unsplash.com/photo-1544378730-8b5104b18790?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
+        <div>
+          <div class="text-[11px] font-bold text-white">Coconut</div>
+          <div class="text-[9px] text-emerald-400 font-semibold">From ₹54</div>
+        </div>
+      </div>
+      <div onclick="quickSearch('Milk')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
+        <img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
+        <div>
+          <div class="text-[11px] font-bold text-white">Amul Milk</div>
+          <div class="text-[9px] text-emerald-400 font-semibold">From ₹27</div>
+        </div>
+      </div>
+      <div onclick="quickSearch('Butter')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
+        <img src="https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
+        <div>
+          <div class="text-[11px] font-bold text-white">Amul Butter</div>
+          <div class="text-[9px] text-emerald-400 font-semibold">From ₹263</div>
+        </div>
+      </div>
+      <div onclick="quickSearch('Maggi')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
+        <img src="https://images.unsplash.com/photo-1612927601601-6638404737ce?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
+        <div>
+          <div class="text-[11px] font-bold text-white">Maggi</div>
+          <div class="text-[9px] text-emerald-400 font-semibold">From ₹54</div>
+        </div>
+      </div>
+      <div onclick="quickSearch('Eggs')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
+        <img src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
+        <div>
+          <div class="text-[11px] font-bold text-white">Eggs (6pc)</div>
+          <div class="text-[9px] text-emerald-400 font-semibold">From ₹42</div>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- Results Container -->
   <main id="resultsList" class="p-4 space-y-4">
-    <!-- Cards will be populated here dynamically -->
-    <div class="text-center py-10 text-slate-500 text-xs">Loading live deals...</div>
+    <div class="text-center py-10 text-slate-500 text-xs">
+      <i class="fa-solid fa-spinner fa-spin text-lg mb-2 text-emerald-400"></i><br>
+      Loading live grocery deals...
+    </div>
   </main>
 
-  <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-6 py-2.5 flex justify-between items-center z-30">
+  <!-- Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-6 py-2.5 flex justify-between items-center z-30 shadow-2xl">
     <button class="flex flex-col items-center text-emerald-400">
       <i class="fa-solid fa-magnifying-glass text-sm"></i>
       <span class="text-[9px] font-bold mt-0.5">Compare</span>
     </button>
-    <button class="flex flex-col items-center text-slate-400" onclick="alert('Basket Saver feature coming soon!')">
+    <button class="flex flex-col items-center text-slate-400 hover:text-white" onclick="alert('Basket Saver: Select all your groceries and buy together to save ₹120+!')">
       <i class="fa-solid fa-basket-shopping text-sm"></i>
       <span class="text-[9px] font-medium mt-0.5">Basket</span>
     </button>
-    <button class="flex flex-col items-center text-slate-400" onclick="alert('Price drop alert registered!')">
+    <button class="flex flex-col items-center text-slate-400 hover:text-white" onclick="alert('Price Alerts registered for your location!')">
       <i class="fa-solid fa-bell text-sm"></i>
       <span class="text-[9px] font-medium mt-0.5">Alerts</span>
     </button>
@@ -75,55 +147,19 @@
     let currentPincode = localStorage.getItem('qc_pincode') || '560038';
     let currentLoc = localStorage.getItem('qc_loc') || 'Indiranagar, Bengaluru';
     const API_BASE_URL = 'https://quickcompare-app-oew9.onrender.com';
+    let allItems = [];
 
     document.getElementById('locText').innerText = currentLoc;
     document.getElementById('pincodeBadge').innerText = currentPincode;
 
-    const DEFAULT_DATA = [
-      {
-        name: "Amul Pasteurised Butter",
-        weight: "500 g",
-        mrp: 285,
-        image: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=300&auto=format&fit=crop&q=80",
-        stores: {
-          instamart: { price: 263, time: "14 mins" },
-          blinkit: { price: 275, time: "11 mins" },
-          zepto: { price: 285, time: "8 mins" }
-        }
-      },
-      {
-        name: "Fortune Sunlite Refined Sunflower Oil",
-        weight: "1 L",
-        mrp: 165,
-        image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300&auto=format&fit=crop&q=80",
-        stores: {
-          zepto: { price: 139, time: "8 mins" },
-          instamart: { price: 145, time: "15 mins" },
-          blinkit: { price: 149, time: "10 mins" }
-        }
-      },
-      {
-        name: "Amul Taaza Homogenised Toned Milk",
-        weight: "500 ml",
-        mrp: 28,
-        image: "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=300&auto=format&fit=crop&q=80",
-        stores: {
-          blinkit: { price: 27, time: "9 mins" },
-          zepto: { price: 28, time: "7 mins" },
-          instamart: { price: 28, time: "12 mins" }
-        }
-      }
-    ];
-
     function renderItems(items) {
       const container = document.getElementById('resultsList');
       if (!items || items.length === 0) {
-        container.innerHTML = '<div class="text-center py-10 text-slate-500 text-xs">No products found. Try another search!</div>';
+        container.innerHTML = '<div class="text-center py-10 text-slate-500 text-xs">No products found. Try searching another item!</div>';
         return;
       }
 
       container.innerHTML = items.map(item => {
-        // Find best price
         let minPrice = Infinity;
         let bestStore = '';
         for (const [s, data] of Object.entries(item.stores)) {
@@ -135,70 +171,71 @@
         const savings = item.mrp - minPrice;
 
         return `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+          <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-3.5 shadow-xl glow-border">
+            
             <!-- Best Savings Tag -->
-            <div class="bg-emerald-500/20 border border-emerald-500/40 rounded-xl px-3 py-1.5 mb-3 flex items-center justify-between">
+            <div class="bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-500/40 rounded-xl px-3 py-1.5 mb-3 flex items-center justify-between">
               <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
                 <i class="fa-solid fa-trophy text-amber-400"></i> You Save ₹${savings} on ${bestStore.toUpperCase()}!
               </span>
-              <span class="text-[10px] text-emerald-400 font-semibold uppercase">Best Deal</span>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-300 font-extrabold px-1.5 py-0.2 rounded uppercase">Best Deal</span>
             </div>
 
             <!-- Product Header -->
             <div class="flex items-center gap-3">
-              <div class="w-16 h-16 bg-white rounded-xl p-1.5 flex items-center justify-center flex-shrink-0 shadow">
-                <img src="${item.image}" alt="${item.name}" class="max-h-full object-contain">
+              <div class="w-16 h-16 bg-white rounded-xl p-1.5 flex items-center justify-center flex-shrink-0 shadow-md">
+                <img src="${item.image}" alt="${item.name}" class="max-h-full object-contain rounded-lg">
               </div>
               <div class="flex-1 min-w-0">
-                <h2 class="text-xs font-bold text-white truncate">${item.name}</h2>
-                <p class="text-[11px] text-slate-400">${item.weight}</p>
+                <h2 class="text-xs font-bold text-white truncate leading-tight">${item.name}</h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">${item.weight}</p>
                 <div class="flex items-baseline gap-2 mt-1">
                   <span class="text-xs text-slate-400">MRP: <span class="line-through">₹${item.mrp}</span></span>
-                  <span class="text-xs text-emerald-400 font-bold">Lowest: ₹${minPrice}</span>
+                  <span class="text-xs text-emerald-400 font-black">Lowest: ₹${minPrice}</span>
                 </div>
               </div>
             </div>
 
             <!-- 3 Store Grid -->
-            <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800">
+            <div class="grid grid-cols-3 gap-2 mt-3 pt-2.5 border-t border-slate-800/90">
               
               <!-- Instamart -->
-              <div class="${bestStore === 'instamart' ? 'bg-emerald-950/40 border-2 border-emerald-500/80 shadow-emerald-950/50 shadow-md' : 'bg-slate-800/60 border border-slate-700'} rounded-xl p-2 text-center flex flex-col justify-between relative">
+              <div class="${bestStore === 'instamart' ? 'bg-emerald-950/40 border-2 border-emerald-500 shadow-md shadow-emerald-950/60' : 'bg-slate-800/50 border border-slate-700/80'} rounded-xl p-2 text-center flex flex-col justify-between relative">
                 ${bestStore === 'instamart' ? '<span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[8px] font-black px-1.5 py-0.2 rounded-full uppercase">Lowest</span>' : ''}
                 <div>
                   <div class="text-[10px] font-bold text-orange-400 flex items-center justify-center gap-1">
                     <i class="fa-solid fa-bag-shopping"></i> Instamart
                   </div>
-                  <div class="text-sm font-black ${bestStore === 'instamart' ? 'text-emerald-300' : 'text-white'} mt-1">₹${item.stores.instamart.price}</div>
+                  <div class="text-sm font-black ${bestStore === 'instamart' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.instamart.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.instamart.time}</div>
                 </div>
-                <button onclick="openStore('swiggy')" class="mt-2 ${bestStore === 'instamart' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-200'} text-[10px] font-black py-1 rounded-lg">Buy</button>
+                <button onclick="openStore('swiggy')" class="mt-2 ${bestStore === 'instamart' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-700 text-slate-200 font-semibold'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
               <!-- Blinkit -->
-              <div class="${bestStore === 'blinkit' ? 'bg-emerald-950/40 border-2 border-emerald-500/80 shadow-emerald-950/50 shadow-md' : 'bg-slate-800/60 border border-slate-700'} rounded-xl p-2 text-center flex flex-col justify-between relative">
+              <div class="${bestStore === 'blinkit' ? 'bg-emerald-950/40 border-2 border-emerald-500 shadow-md shadow-emerald-950/60' : 'bg-slate-800/50 border border-slate-700/80'} rounded-xl p-2 text-center flex flex-col justify-between relative">
                 ${bestStore === 'blinkit' ? '<span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[8px] font-black px-1.5 py-0.2 rounded-full uppercase">Lowest</span>' : ''}
                 <div>
                   <div class="text-[10px] font-bold text-yellow-400 flex items-center justify-center gap-1">
                     <i class="fa-solid fa-bolt"></i> Blinkit
                   </div>
-                  <div class="text-sm font-black ${bestStore === 'blinkit' ? 'text-emerald-300' : 'text-white'} mt-1">₹${item.stores.blinkit.price}</div>
+                  <div class="text-sm font-black ${bestStore === 'blinkit' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.blinkit.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.blinkit.time}</div>
                 </div>
-                <button onclick="openStore('blinkit')" class="mt-2 ${bestStore === 'blinkit' ? 'bg-emerald-500 text-slate-950' : 'bg-yellow-400 text-slate-950'} text-[10px] font-black py-1 rounded-lg">Buy</button>
+                <button onclick="openStore('blinkit')" class="mt-2 ${bestStore === 'blinkit' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-yellow-400 text-slate-950 font-black'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
               <!-- Zepto -->
-              <div class="${bestStore === 'zepto' ? 'bg-emerald-950/40 border-2 border-emerald-500/80 shadow-emerald-950/50 shadow-md' : 'bg-slate-800/60 border border-slate-700'} rounded-xl p-2 text-center flex flex-col justify-between relative">
+              <div class="${bestStore === 'zepto' ? 'bg-emerald-950/40 border-2 border-emerald-500 shadow-md shadow-emerald-950/60' : 'bg-slate-800/50 border border-slate-700/80'} rounded-xl p-2 text-center flex flex-col justify-between relative">
                 ${bestStore === 'zepto' ? '<span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 text-[8px] font-black px-1.5 py-0.2 rounded-full uppercase">Lowest</span>' : ''}
                 <div>
                   <div class="text-[10px] font-bold text-purple-400 flex items-center justify-center gap-1">
                     <i class="fa-solid fa-bicycle"></i> Zepto
                   </div>
-                  <div class="text-sm font-black ${bestStore === 'zepto' ? 'text-emerald-300' : 'text-white'} mt-1">₹${item.stores.zepto.price}</div>
+                  <div class="text-sm font-black ${bestStore === 'zepto' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.zepto.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.zepto.time}</div>
                 </div>
-                <button onclick="openStore('zepto')" class="mt-2 ${bestStore === 'zepto' ? 'bg-emerald-500 text-slate-950' : 'bg-purple-500 text-white'} text-[10px] font-black py-1 rounded-lg">Buy</button>
+                <button onclick="openStore('zepto')" class="mt-2 ${bestStore === 'zepto' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-purple-500 text-white font-black'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
             </div>
@@ -207,24 +244,57 @@
       }).join('');
     }
 
+    async function fetchFeatured() {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/featured?t=${Date.now()}`);
+        const data = await res.json();
+        if (data.items) {
+          allItems = data.items;
+          renderItems(allItems);
+        }
+      } catch (e) {
+        console.error("Featured load error", e);
+      }
+    }
+
     async function doSearch() {
       const q = document.getElementById('searchInput').value.trim();
       const container = document.getElementById('resultsList');
-      container.innerHTML = '<div class="text-center py-10 text-emerald-400 text-xs font-semibold animate-pulse"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Blinkit, Zepto और Instamart से लाइव रेट निकाल रहे हैं...</div>';
+      container.innerHTML = '<div class="text-center py-10 text-emerald-400 text-xs font-semibold animate-pulse"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Blinkit, Zepto और Instamart से लाइव रेट निकल रहे हैं...</div>';
 
       try {
-        const url = `${API_BASE_URL}/api/search?q=${encodeURIComponent(q)}&pincode=${currentPincode}`;
+        const url = `${API_BASE_URL}/api/search?q=${encodeURIComponent(q)}&pincode=${currentPincode}&t=${Date.now()}`;
         const res = await fetch(url);
         const data = await res.json();
         if (data.items && data.items.length > 0) {
           renderItems(data.items);
         } else {
-          renderItems(DEFAULT_DATA);
+          container.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">कोई प्रोडक्ट नहीं मिला। कृपया दूसरा आइटम सर्च करें!</div>';
         }
       } catch (err) {
-        console.error("API Fetch Error, using fallback:", err);
-        const filtered = DEFAULT_DATA.filter(item => item.name.toLowerCase().includes(q.toLowerCase()));
-        renderItems(filtered.length > 0 ? filtered : DEFAULT_DATA);
+        console.error("API error", err);
+      }
+    }
+
+    function quickSearch(term) {
+      document.getElementById('searchInput').value = term;
+      doSearch();
+    }
+
+    function filterCategory(cat) {
+      // Update pills style
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold');
+        btn.classList.add('bg-slate-800/80', 'text-slate-300');
+      });
+      event.target.classList.remove('bg-slate-800/80', 'text-slate-300');
+      event.target.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold');
+
+      if (cat === 'All') {
+        renderItems(allItems);
+      } else {
+        const filtered = allItems.filter(item => item.category === cat);
+        renderItems(filtered.length > 0 ? filtered : allItems);
       }
     }
 
@@ -237,7 +307,7 @@
         localStorage.setItem('qc_loc', currentLoc);
         document.getElementById('pincodeBadge').innerText = currentPincode;
         document.getElementById('locText').innerText = currentLoc;
-        alert("लोकेशन अपडेट हो गई: " + currentPincode);
+        doSearch();
       }
     }
 
@@ -251,8 +321,8 @@
       }
     }
 
-    // Initial render
-    renderItems(DEFAULT_DATA);
+    // Load initial featured items
+    fetchFeatured();
   </script>
 </body>
 </html>
