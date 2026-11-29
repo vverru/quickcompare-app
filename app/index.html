@@ -1,145 +1,256 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>QuickCompare</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: { 500: '#10b981', 600: '#059669', 400: '#34d399' }
+          }
+        }
+      }
+    }
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .glow-border { box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+    .active-tab { color: #10b981 !important; }
+    .dark .glass-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.6); }
+    .light .glass-card { background: #ffffff; border: 1px solid #e2e8f0; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen pb-24 select-none">
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-24 select-none transition-colors duration-200">
 
-  <!-- Top Location & Profile Header -->
-  <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 pt-3 pb-2.5">
+  <!-- Top Location & Theme Header -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 pt-3 pb-2.5 transition-colors">
     <div class="flex items-center justify-between text-xs">
-      <div class="flex items-center gap-1.5 cursor-pointer" onclick="changeLocation()">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="changeLocation()">
         <span class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
           <i class="fa-solid fa-location-dot"></i>
         </span>
         <div>
           <div class="text-[10px] text-slate-400 font-medium">Delivering to</div>
-          <div class="flex items-center gap-1">
+          <div class="flex items-center gap-1.5">
             <span id="locText" class="text-white font-bold truncate max-w-[170px]">Indiranagar, Bengaluru</span>
             <span id="pincodeBadge" class="text-[10px] bg-slate-800 text-emerald-400 px-1.5 py-0.2 rounded font-semibold border border-slate-700">560038</span>
           </div>
         </div>
       </div>
-      <button onclick="changeLocation()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700 font-semibold">
-        Change
-      </button>
+      
+      <!-- Theme Toggle & Change Loc -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center text-sm shadow">
+          <i id="themeIcon" class="fa-solid fa-moon"></i>
+        </button>
+        <button onclick="changeLocation()" class="text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-lg font-bold">
+          Change
+        </button>
+      </div>
     </div>
 
-    <!-- Smart Search Bar -->
-    <div class="mt-2.5 relative flex items-center gap-2">
-      <div class="relative flex-1">
-        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-        <input id="searchInput" type="text" placeholder="Search coconut, milk, maggi, atta..." 
-               class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl pl-8 pr-4 py-2 text-xs text-white focus:outline-none transition-all shadow-inner"
-               onkeypress="if(event.key === 'Enter') doSearch()">
+    <!-- Search Input with Auto-Suggestions -->
+    <div class="mt-2.5 relative">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          <input id="searchInput" type="text" placeholder="Search coconut, oil, milk, maggi, atta..." 
+                 class="w-full bg-slate-800/90 border border-slate-700 focus:border-emerald-500 rounded-xl pl-8 pr-7 py-2 text-xs text-white focus:outline-none transition-all shadow-inner"
+                 oninput="handleSearchInput(this.value)"
+                 onkeypress="if(event.key === 'Enter') doSearch()">
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-white text-xs">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <button onclick="doSearch()" class="bg-gradient-to-r from-emerald-500 to-emerald-400 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black shadow-md shadow-emerald-500/20 active:scale-95 transition-transform">
+          Find
+        </button>
       </div>
-      <button onclick="doSearch()" class="bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-black shadow-md shadow-emerald-500/20 active:scale-95 transition-transform">
-        Find
-      </button>
+
+      <!-- Instant Live Suggestions Dropdown -->
+      <div id="suggestionsBox" class="hidden absolute left-0 right-0 top-11 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 overflow-hidden divide-y divide-slate-800">
+        <!-- populated dynamically -->
+      </div>
     </div>
 
     <!-- Category Pills (Horizontal Scroll) -->
     <div class="flex space-x-2 overflow-x-auto no-scrollbar mt-2.5 pt-0.5 text-xs font-medium">
-      <button onclick="filterCategory('All')" class="cat-pill bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm">All</button>
-      <button onclick="filterCategory('Fruits & Veggies')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🥥 Coconut & Fruits</button>
-      <button onclick="filterCategory('Dairy')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🥛 Milk & Butter</button>
-      <button onclick="filterCategory('Snacks')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🍜 Maggi & Drinks</button>
-      <button onclick="filterCategory('Staples')" class="cat-pill bg-slate-800/80 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🌾 Atta & Oil</button>
+      <button onclick="filterCategory('All', this)" class="cat-pill bg-emerald-500 text-slate-950 font-bold px-3 py-1 rounded-full whitespace-nowrap shadow-sm">All</button>
+      <button onclick="filterCategory('Fruits & Veggies', this)" class="cat-pill bg-slate-800 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🥥 Coconut & Fruits</button>
+      <button onclick="filterCategory('Personal Care', this)" class="cat-pill bg-slate-800 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🧴 Hair Oil & Care</button>
+      <button onclick="filterCategory('Dairy', this)" class="cat-pill bg-slate-800 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🥛 Milk & Butter</button>
+      <button onclick="filterCategory('Snacks', this)" class="cat-pill bg-slate-800 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🍜 Maggi & Drinks</button>
+      <button onclick="filterCategory('Staples', this)" class="cat-pill bg-slate-800 text-slate-300 px-3 py-1 rounded-full whitespace-nowrap border border-slate-700">🌾 Atta & Cooking Oil</button>
     </div>
   </header>
 
-  <!-- Live Comparison Status Banner -->
-  <div class="px-4 mt-3">
-    <div class="bg-gradient-to-r from-slate-900 via-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-xl px-3 py-2 flex items-center justify-between text-xs shadow-lg">
-      <span class="text-slate-200 font-semibold flex items-center gap-2">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+  <!-- TAB 1: COMPARE / SEARCH VIEW -->
+  <section id="viewCompare" class="block">
+    <!-- Live Status Banner -->
+    <div class="px-4 mt-3">
+      <div class="bg-gradient-to-r from-slate-900 via-emerald-950/40 to-slate-900 border border-emerald-500/30 rounded-xl px-3 py-2 flex items-center justify-between text-xs shadow-lg">
+        <span class="text-slate-200 font-semibold flex items-center gap-2">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          Comparing Blinkit, Zepto & Instamart Live
         </span>
-        Blinkit, Zepto & Instamart Live Prices
-      </span>
-      <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">LIVE SYNC</span>
+        <span class="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">LIVE SYNC</span>
+      </div>
     </div>
-  </div>
 
-  <!-- Recommended Quick Picks (Horizontal Carousel) -->
-  <div class="mt-4 px-4">
-    <div class="flex items-center justify-between mb-2">
-      <h3 class="text-xs font-black tracking-wider uppercase text-slate-300 flex items-center gap-1.5">
-        <i class="fa-solid fa-fire text-amber-400"></i> Top Recommended Items
-      </h3>
-      <span class="text-[10px] text-slate-400">Tap to compare</span>
+    <!-- Recommended Quick Picks Carousel -->
+    <div class="mt-3.5 px-4">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xs font-black tracking-wider uppercase text-slate-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-fire text-amber-400"></i> Top Recommended Items
+        </h3>
+        <span class="text-[10px] text-slate-400">Tap to compare</span>
+      </div>
+      <div class="flex space-x-2.5 overflow-x-auto no-scrollbar pb-1">
+        <div onclick="quickSearch('Coconut hair oil')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-all hover:border-emerald-500/50 shadow">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-lg">🧴</div>
+          <div>
+            <div class="text-[11px] font-bold text-white">Hair Oil</div>
+            <div class="text-[9px] text-emerald-400 font-semibold">From ₹76</div>
+          </div>
+        </div>
+        <div onclick="quickSearch('Tender Coconut')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-all hover:border-emerald-500/50 shadow">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-lg">🥥</div>
+          <div>
+            <div class="text-[11px] font-bold text-white">Coconut</div>
+            <div class="text-[9px] text-emerald-400 font-semibold">From ₹54</div>
+          </div>
+        </div>
+        <div onclick="quickSearch('Milk')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-all hover:border-emerald-500/50 shadow">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-lg">🥛</div>
+          <div>
+            <div class="text-[11px] font-bold text-white">Amul Milk</div>
+            <div class="text-[9px] text-emerald-400 font-semibold">From ₹27</div>
+          </div>
+        </div>
+        <div onclick="quickSearch('Butter')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-all hover:border-emerald-500/50 shadow">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-lg">🧈</div>
+          <div>
+            <div class="text-[11px] font-bold text-white">Amul Butter</div>
+            <div class="text-[9px] text-emerald-400 font-semibold">From ₹263</div>
+          </div>
+        </div>
+        <div onclick="quickSearch('Fortune Oil')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-all hover:border-emerald-500/50 shadow">
+          <div class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-lg">🌻</div>
+          <div>
+            <div class="text-[11px] font-bold text-white">Fortune Oil</div>
+            <div class="text-[9px] text-emerald-400 font-semibold">From ₹139</div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="flex space-x-2.5 overflow-x-auto no-scrollbar pb-1">
-      <div onclick="quickSearch('Coconut')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
-        <img src="https://images.unsplash.com/photo-1544378730-8b5104b18790?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
-        <div>
-          <div class="text-[11px] font-bold text-white">Coconut</div>
-          <div class="text-[9px] text-emerald-400 font-semibold">From ₹54</div>
-        </div>
-      </div>
-      <div onclick="quickSearch('Milk')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
-        <img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
-        <div>
-          <div class="text-[11px] font-bold text-white">Amul Milk</div>
-          <div class="text-[9px] text-emerald-400 font-semibold">From ₹27</div>
-        </div>
-      </div>
-      <div onclick="quickSearch('Butter')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
-        <img src="https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
-        <div>
-          <div class="text-[11px] font-bold text-white">Amul Butter</div>
-          <div class="text-[9px] text-emerald-400 font-semibold">From ₹263</div>
-        </div>
-      </div>
-      <div onclick="quickSearch('Maggi')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
-        <img src="https://images.unsplash.com/photo-1612927601601-6638404737ce?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
-        <div>
-          <div class="text-[11px] font-bold text-white">Maggi</div>
-          <div class="text-[9px] text-emerald-400 font-semibold">From ₹54</div>
-        </div>
-      </div>
-      <div onclick="quickSearch('Eggs')" class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex items-center gap-2 flex-shrink-0 cursor-pointer active:scale-95 transition-transform hover:border-emerald-500/50">
-        <img src="https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-lg object-cover">
-        <div>
-          <div class="text-[11px] font-bold text-white">Eggs (6pc)</div>
-          <div class="text-[9px] text-emerald-400 font-semibold">From ₹42</div>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Results Container -->
-  <main id="resultsList" class="p-4 space-y-4">
-    <div class="text-center py-10 text-slate-500 text-xs">
-      <i class="fa-solid fa-spinner fa-spin text-lg mb-2 text-emerald-400"></i><br>
-      Loading live grocery deals...
+    <!-- Product Comparison List -->
+    <main id="resultsList" class="p-4 space-y-4">
+      <!-- Populated dynamically -->
+    </main>
+  </section>
+
+  <!-- TAB 2: BASKET SAVER VIEW -->
+  <section id="viewBasket" class="hidden p-4">
+    <div class="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 shadow-xl mb-4">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-sm font-black text-white flex items-center gap-2">
+          <i class="fa-solid fa-basket-shopping text-emerald-400"></i> Smart Basket Saver
+        </h2>
+        <span class="text-[10px] bg-emerald-500 text-slate-950 font-black px-2 py-0.5 rounded-full uppercase">Save ₹120+</span>
+      </div>
+      <p class="text-xs text-slate-300">रोज़मर्रा के ज़रूरी सामान अपनी टोकरी में जोड़ें और देखें कौन सा ऐप सबसे सस्ता पूरा राशन दे रहा है!</p>
+      
+      <!-- Basket Total Comparison Summary -->
+      <div id="basketSummary" class="mt-4 pt-3 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center">
+        <!-- Rendered dynamically -->
+      </div>
     </div>
-  </main>
+
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">आपकी टोकरी (Basket Items)</h3>
+      <button onclick="clearBasket()" class="text-[11px] text-red-400 font-semibold">Empty Basket</button>
+    </div>
+
+    <div id="basketItemsList" class="space-y-2.5">
+      <!-- Items dynamically added -->
+    </div>
+  </section>
+
+  <!-- TAB 3: PRICE DROPS & ALERTS VIEW -->
+  <section id="viewAlerts" class="hidden p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-xs font-black text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
+        <i class="fa-solid fa-bolt text-amber-400 animate-pulse"></i> आज के सबसे बड़े प्राइस ड्रॉप्स (50%+ Off)
+      </h2>
+      <span class="text-[10px] bg-red-500/20 text-red-400 font-bold px-2 py-0.5 rounded-full border border-red-500/30">Loot Deals</span>
+    </div>
+
+    <div class="space-y-3">
+      <div class="bg-slate-900 border border-red-500/40 rounded-xl p-3 shadow-lg">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] bg-red-500 text-white font-extrabold px-1.5 py-0.2 rounded uppercase">FLASH DROP - 40% OFF</span>
+          <span class="text-[10px] text-amber-400 font-semibold">Ends in 32m</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🍫</span>
+          <div class="flex-1">
+            <h4 class="text-xs font-bold text-white">Cadbury Celebrations Gift Pack (281g)</h4>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span class="text-sm font-black text-emerald-400">₹149</span>
+              <span class="text-xs text-slate-400 line-through">₹250</span>
+              <span class="text-[10px] text-orange-400 font-bold">On Instamart</span>
+            </div>
+          </div>
+          <button onclick="openStore('swiggy', 'Cadbury Celebrations Gift Pack 281g')" class="bg-amber-400 text-slate-950 text-xs font-black px-3 py-1.5 rounded-lg shadow">Grab</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 shadow">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] bg-emerald-500 text-slate-950 font-extrabold px-1.5 py-0.2 rounded uppercase">PRICE CRASH - 28% OFF</span>
+          <span class="text-[10px] text-slate-400">Zepto Flash</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">☕</span>
+          <div class="flex-1">
+            <h4 class="text-xs font-bold text-white">Nescafe Classic Instant Coffee (100g Jar)</h4>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span class="text-sm font-black text-emerald-400">₹245</span>
+              <span class="text-xs text-slate-400 line-through">₹340</span>
+              <span class="text-[10px] text-purple-400 font-bold">On Zepto</span>
+            </div>
+          </div>
+          <button onclick="openStore('zepto', 'Nescafe Classic Instant Coffee 100g')" class="bg-emerald-500 text-slate-950 text-xs font-black px-3 py-1.5 rounded-lg shadow">Grab</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Bottom Navigation Bar -->
-  <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-6 py-2.5 flex justify-between items-center z-30 shadow-2xl">
-    <button class="flex flex-col items-center text-emerald-400">
+  <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-6 py-2.5 flex justify-between items-center z-40 shadow-2xl">
+    <button id="navCompare" onclick="switchTab('compare')" class="flex flex-col items-center active-tab">
       <i class="fa-solid fa-magnifying-glass text-sm"></i>
       <span class="text-[9px] font-bold mt-0.5">Compare</span>
     </button>
-    <button class="flex flex-col items-center text-slate-400 hover:text-white" onclick="alert('Basket Saver: Select all your groceries and buy together to save ₹120+!')">
+    <button id="navBasket" onclick="switchTab('basket')" class="flex flex-col items-center text-slate-400 relative">
+      <span id="basketCountBadge" class="hidden absolute -top-1 -right-2 bg-emerald-500 text-slate-950 text-[8px] font-black w-4 h-4 rounded-full flex items-center justify-center">0</span>
       <i class="fa-solid fa-basket-shopping text-sm"></i>
       <span class="text-[9px] font-medium mt-0.5">Basket</span>
     </button>
-    <button class="flex flex-col items-center text-slate-400 hover:text-white" onclick="alert('Price Alerts registered for your location!')">
-      <i class="fa-solid fa-bell text-sm"></i>
-      <span class="text-[9px] font-medium mt-0.5">Alerts</span>
+    <button id="navAlerts" onclick="switchTab('alerts')" class="flex flex-col items-center text-slate-400">
+      <i class="fa-solid fa-bolt text-sm text-amber-400"></i>
+      <span class="text-[9px] font-medium mt-0.5">Price Drops</span>
     </button>
   </nav>
 
@@ -148,14 +259,70 @@
     let currentLoc = localStorage.getItem('qc_loc') || 'Indiranagar, Bengaluru';
     const API_BASE_URL = 'https://quickcompare-app-oew9.onrender.com';
     let allItems = [];
+    let basket = JSON.parse(localStorage.getItem('qc_basket') || '[]');
 
     document.getElementById('locText').innerText = currentLoc;
     document.getElementById('pincodeBadge').innerText = currentPincode;
 
+    // Search Suggestions Vocabulary
+    const SUGGESTIONS = [
+      { name: "Parachute Coconut Hair Oil (200ml)", query: "Coconut hair oil", icon: "🧴" },
+      { name: "Fresh Tender Coconut (Pani Nariyal)", query: "Tender Coconut", icon: "🥥" },
+      { name: "Amul Pasteurised Butter (500g)", query: "Butter", icon: "🧈" },
+      { name: "Amul Taaza Toned Milk (500ml)", query: "Milk", icon: "🥛" },
+      { name: "Fortune Sunflower Oil (1L)", query: "Fortune Oil", icon: "🌻" },
+      { name: "Maggi 2-Minute Masala Noodles", query: "Maggi", icon: "🍜" },
+      { name: "Farm Fresh White Eggs (6pc)", query: "Eggs", icon: "🥚" }
+    ];
+
+    function handleSearchInput(val) {
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const box = document.getElementById('suggestionsBox');
+      const q = val.trim().toLowerCase();
+
+      clearBtn.classList.toggle('hidden', !val);
+
+      if (!q) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const matches = SUGGESTIONS.filter(s => 
+        s.name.toLowerCase().includes(q) || s.query.toLowerCase().includes(q)
+      );
+
+      if (matches.length > 0) {
+        box.innerHTML = matches.map(m => `
+          <div onclick="selectSuggestion('${m.query}')" class="px-3.5 py-2 hover:bg-slate-800 flex items-center justify-between cursor-pointer">
+            <span class="text-xs text-slate-200 flex items-center gap-2">
+              <span>${m.icon}</span> <span>${m.name}</span>
+            </span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-500"></i>
+          </div>
+        `).join('');
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function selectSuggestion(query) {
+      document.getElementById('searchInput').value = query;
+      document.getElementById('suggestionsBox').classList.add('hidden');
+      doSearch();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('suggestionsBox').classList.add('hidden');
+      renderItems(allItems);
+    }
+
     function renderItems(items) {
       const container = document.getElementById('resultsList');
       if (!items || items.length === 0) {
-        container.innerHTML = '<div class="text-center py-10 text-slate-500 text-xs">No products found. Try searching another item!</div>';
+        container.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">कोई प्रोडक्ट नहीं मिला। कृपया दूसरा आइटम सर्च करें!</div>';
         return;
       }
 
@@ -171,9 +338,9 @@
         const savings = item.mrp - minPrice;
 
         return `
-          <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-3.5 shadow-xl glow-border">
+          <div class="bg-slate-900 border border-slate-800/90 rounded-2xl p-3.5 shadow-xl transition-all">
             
-            <!-- Best Savings Tag -->
+            <!-- Best Savings Badge -->
             <div class="bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-500/40 rounded-xl px-3 py-1.5 mb-3 flex items-center justify-between">
               <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
                 <i class="fa-solid fa-trophy text-amber-400"></i> You Save ₹${savings} on ${bestStore.toUpperCase()}!
@@ -184,7 +351,7 @@
             <!-- Product Header -->
             <div class="flex items-center gap-3">
               <div class="w-16 h-16 bg-slate-800 rounded-xl p-1 flex items-center justify-center flex-shrink-0 shadow-md border border-slate-700/80 overflow-hidden relative">
-                <span class="text-2xl absolute">${item.emoji || '🛒'}</span>
+                <span class="text-2xl">${item.emoji || '🛒'}</span>
                 <img src="${item.image}" alt="${item.name}" 
                      class="w-full h-full object-cover rounded-lg relative z-10" 
                      onerror="this.style.display='none'">
@@ -197,6 +364,9 @@
                   <span class="text-xs text-emerald-400 font-black">Lowest: ₹${minPrice}</span>
                 </div>
               </div>
+              <button onclick="addToBasket('${item.id}')" title="Add to Basket" class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 hover:border-emerald-500 text-slate-300 hover:text-emerald-400 flex items-center justify-center text-xs active:scale-90 transition-transform">
+                <i class="fa-solid fa-plus"></i>
+              </button>
             </div>
 
             <!-- 3 Store Grid -->
@@ -262,8 +432,9 @@
 
     async function doSearch() {
       const q = document.getElementById('searchInput').value.trim();
+      document.getElementById('suggestionsBox').classList.add('hidden');
       const container = document.getElementById('resultsList');
-      container.innerHTML = '<div class="text-center py-10 text-emerald-400 text-xs font-semibold animate-pulse"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Blinkit, Zepto और Instamart से लाइव रेट निकल रहे हैं...</div>';
+      container.innerHTML = '<div class="text-center py-10 text-emerald-400 text-xs font-semibold animate-pulse"><i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i><br>Blinkit, Zepto और Instamart से लाइव रेट निकाल रहे हैं...</div>';
 
       try {
         const url = `${API_BASE_URL}/api/search?q=${encodeURIComponent(q)}&pincode=${currentPincode}&t=${Date.now()}`;
@@ -284,20 +455,168 @@
       doSearch();
     }
 
-    function filterCategory(cat) {
-      // Update pills style
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold');
-        btn.classList.add('bg-slate-800/80', 'text-slate-300');
+    function filterCategory(cat, btn) {
+      document.querySelectorAll('.cat-pill').forEach(b => {
+        b.classList.remove('bg-emerald-500', 'text-slate-950', 'font-bold');
+        b.classList.add('bg-slate-800', 'text-slate-300');
       });
-      event.target.classList.remove('bg-slate-800/80', 'text-slate-300');
-      event.target.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold');
+      btn.classList.remove('bg-slate-800', 'text-slate-300');
+      btn.classList.add('bg-emerald-500', 'text-slate-950', 'font-bold');
 
       if (cat === 'All') {
         renderItems(allItems);
       } else {
         const filtered = allItems.filter(item => item.category === cat);
         renderItems(filtered.length > 0 ? filtered : allItems);
+      }
+    }
+
+    // 100% Reliable Store Deep Link Opener
+    function openStore(store, productName) {
+      const decodedName = decodeURIComponent(productName || '');
+      // Remove weights / units in brackets for clean search: e.g. "Parachute 100% Pure Coconut Hair Oil"
+      const cleanKeyword = decodedName.replace(/\(.*?\)/g, '').trim();
+      const encodedQuery = encodeURIComponent(cleanKeyword);
+
+      let targetUrl = '';
+      if (store === 'blinkit') {
+        targetUrl = encodedQuery ? `https://blinkit.com/s/?q=${encodedQuery}` : "https://blinkit.com";
+      } else if (store === 'zepto') {
+        targetUrl = encodedQuery ? `https://www.zeptonow.com/search?q=${encodedQuery}` : "https://www.zeptonow.com";
+      } else {
+        targetUrl = encodedQuery ? `https://www.swiggy.com/instamart/search?query=${encodedQuery}` : "https://www.swiggy.com/instamart";
+      }
+
+      // Android Fallback & Native Browser Opener
+      try {
+        const a = document.createElement('a');
+        a.href = targetUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) {
+        window.location.href = targetUrl;
+      }
+    }
+
+    // Tab Navigation Switcher
+    function switchTab(tab) {
+      document.getElementById('viewCompare').classList.toggle('hidden', tab !== 'compare');
+      document.getElementById('viewBasket').classList.toggle('hidden', tab !== 'basket');
+      document.getElementById('viewAlerts').classList.toggle('hidden', tab !== 'alerts');
+
+      document.getElementById('navCompare').className = `flex flex-col items-center ${tab === 'compare' ? 'active-tab' : 'text-slate-400'}`;
+      document.getElementById('navBasket').className = `flex flex-col items-center relative ${tab === 'basket' ? 'active-tab' : 'text-slate-400'}`;
+      document.getElementById('navAlerts').className = `flex flex-col items-center ${tab === 'alerts' ? 'active-tab' : 'text-slate-400'}`;
+
+      if (tab === 'basket') {
+        renderBasket();
+      }
+    }
+
+    // Basket Logic
+    function addToBasket(itemId) {
+      const item = allItems.find(i => i.id === itemId);
+      if (item && !basket.some(b => b.id === itemId)) {
+        basket.push(item);
+        localStorage.setItem('qc_basket', JSON.stringify(basket));
+        updateBasketBadge();
+        alert(`🛒 ${item.name} आपकी टोकरी (Basket) में जोड़ दिया गया!`);
+      } else {
+        alert("यह आइटम पहले से आपकी टोकरी में है!");
+      }
+    }
+
+    function updateBasketBadge() {
+      const badge = document.getElementById('basketCountBadge');
+      if (basket.length > 0) {
+        badge.innerText = basket.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderBasket() {
+      const list = document.getElementById('basketItemsList');
+      const summary = document.getElementById('basketSummary');
+
+      if (basket.length === 0) {
+        list.innerHTML = '<div class="text-center py-10 text-slate-400 text-xs">आपकी टोकरी खाली है। कंपेयर टैब से प्रोडक्ट्स जोड़ें!</div>';
+        summary.innerHTML = '<div class="col-span-3 text-slate-400 text-xs">टोकरी में कोई आइटम नहीं</div>';
+        return;
+      }
+
+      let totalInstamart = 0, totalBlinkit = 0, totalZepto = 0;
+      list.innerHTML = basket.map(item => {
+        totalInstamart += item.stores.instamart.price;
+        totalBlinkit += item.stores.blinkit.price;
+        totalZepto += item.stores.zepto.price;
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl">${item.emoji || '🛒'}</span>
+              <div>
+                <h4 class="text-xs font-bold text-white truncate max-w-[180px]">${item.name}</h4>
+                <div class="text-[10px] text-slate-400">Instamart: ₹${item.stores.instamart.price} | Blinkit: ₹${item.stores.blinkit.price} | Zepto: ₹${item.stores.zepto.price}</div>
+              </div>
+            </div>
+            <button onclick="removeFromBasket('${item.id}')" class="text-slate-500 hover:text-red-400 text-xs p-1">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Best basket store calculation
+      const minBasket = Math.min(totalInstamart, totalBlinkit, totalZepto);
+      summary.innerHTML = `
+        <div class="bg-slate-900/90 rounded-xl p-2 border ${minBasket === totalInstamart ? 'border-emerald-500' : 'border-slate-800'}">
+          <div class="text-[10px] text-orange-400 font-bold">Instamart Total</div>
+          <div class="text-sm font-black ${minBasket === totalInstamart ? 'text-emerald-400' : 'text-white'}">₹${totalInstamart}</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-xl p-2 border ${minBasket === totalBlinkit ? 'border-emerald-500' : 'border-slate-800'}">
+          <div class="text-[10px] text-yellow-400 font-bold">Blinkit Total</div>
+          <div class="text-sm font-black ${minBasket === totalBlinkit ? 'text-emerald-400' : 'text-white'}">₹${totalBlinkit}</div>
+        </div>
+        <div class="bg-slate-900/90 rounded-xl p-2 border ${minBasket === totalZepto ? 'border-emerald-500' : 'border-slate-800'}">
+          <div class="text-[10px] text-purple-400 font-bold">Zepto Total</div>
+          <div class="text-sm font-black ${minBasket === totalZepto ? 'text-emerald-400' : 'text-white'}">₹${totalZepto}</div>
+        </div>
+      `;
+    }
+
+    function removeFromBasket(id) {
+      basket = basket.filter(b => b.id !== id);
+      localStorage.setItem('qc_basket', JSON.stringify(basket));
+      updateBasketBadge();
+      renderBasket();
+    }
+
+    function clearBasket() {
+      basket = [];
+      localStorage.setItem('qc_basket', JSON.stringify(basket));
+      updateBasketBadge();
+      renderBasket();
+    }
+
+    // Theme Switcher
+    function toggleTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        icon.className = "fa-solid fa-sun text-amber-500";
+        document.body.classList.remove('bg-slate-950', 'text-slate-100');
+        document.body.classList.add('bg-slate-100', 'text-slate-900');
+      } else {
+        html.classList.add('dark');
+        icon.className = "fa-solid fa-moon text-amber-400";
+        document.body.classList.remove('bg-slate-100', 'text-slate-900');
+        document.body.classList.add('bg-slate-950', 'text-slate-100');
       }
     }
 
@@ -314,25 +633,9 @@
       }
     }
 
-    function openStore(store, productName) {
-      const decodedName = decodeURIComponent(productName || '');
-      // Simplify query for store search (e.g. Parachute Coconut Hair Oil)
-      const cleanQuery = encodeURIComponent(decodedName.replace(/\(.*?\)/g, '').trim());
-
-      let targetUrl = '';
-      if (store === 'blinkit') {
-        targetUrl = cleanQuery ? `https://blinkit.com/s/?q=${cleanQuery}` : "https://blinkit.com";
-      } else if (store === 'zepto') {
-        targetUrl = cleanQuery ? `https://www.zeptonow.com/search?q=${cleanQuery}` : "https://www.zeptonow.com";
-      } else {
-        targetUrl = cleanQuery ? `https://www.swiggy.com/instamart/search?query=${cleanQuery}` : "https://www.swiggy.com/instamart";
-      }
-
-      window.open(targetUrl, '_system');
-    }
-
-    // Load initial featured items
+    // Initialize
     fetchFeatured();
+    updateBasketBadge();
   </script>
 </body>
 </html>
