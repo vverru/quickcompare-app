@@ -1,0 +1,6 @@
+{
+  "appId": "com.quickcompare.app",
+  "appName": "QuickCompare",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
