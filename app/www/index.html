@@ -382,7 +382,7 @@
                   <div class="text-sm font-black ${bestStore === 'instamart' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.instamart.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.instamart.time}</div>
                 </div>
-                <button onclick="openStore('swiggy', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'instamart' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-700 text-slate-200 font-semibold'} text-[10px] py-1 rounded-lg">Buy</button>
+                <button onclick="openDirectStore('${item.stores.instamart.direct_url}', 'swiggy', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'instamart' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-700 text-slate-200 font-semibold'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
               <!-- Blinkit -->
@@ -395,7 +395,7 @@
                   <div class="text-sm font-black ${bestStore === 'blinkit' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.blinkit.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.blinkit.time}</div>
                 </div>
-                <button onclick="openStore('blinkit', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'blinkit' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-yellow-400 text-slate-950 font-black'} text-[10px] py-1 rounded-lg">Buy</button>
+                <button onclick="openDirectStore('${item.stores.blinkit.direct_url}', 'blinkit', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'blinkit' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-yellow-400 text-slate-950 font-black'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
               <!-- Zepto -->
@@ -408,7 +408,7 @@
                   <div class="text-sm font-black ${bestStore === 'zepto' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.zepto.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.zepto.time}</div>
                 </div>
-                <button onclick="openStore('zepto', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'zepto' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-purple-500 text-white font-black'} text-[10px] py-1 rounded-lg">Buy</button>
+                <button onclick="openDirectStore('${item.stores.zepto.direct_url}', 'zepto', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'zepto' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-purple-500 text-white font-black'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
             </div>
@@ -471,23 +471,24 @@
       }
     }
 
-    // 100% Reliable Store Deep Link Opener
-    function openStore(store, productName) {
-      const decodedName = decodeURIComponent(productName || '');
-      // Remove weights / units in brackets for clean search: e.g. "Parachute 100% Pure Coconut Hair Oil"
-      const cleanKeyword = decodedName.replace(/\(.*?\)/g, '').trim();
-      const encodedQuery = encodeURIComponent(cleanKeyword);
+    // 1-to-1 Exact Product Opener
+    function openDirectStore(directUrl, store, productName) {
+      let targetUrl = directUrl && directUrl !== 'undefined' ? directUrl : '';
+      
+      if (!targetUrl) {
+        const decodedName = decodeURIComponent(productName || '');
+        const cleanKeyword = decodedName.replace(/\(.*?\)/g, '').trim();
+        const encodedQuery = encodeURIComponent(cleanKeyword);
 
-      let targetUrl = '';
-      if (store === 'blinkit') {
-        targetUrl = encodedQuery ? `https://blinkit.com/s/?q=${encodedQuery}` : "https://blinkit.com";
-      } else if (store === 'zepto') {
-        targetUrl = encodedQuery ? `https://www.zeptonow.com/search?q=${encodedQuery}` : "https://www.zeptonow.com";
-      } else {
-        targetUrl = encodedQuery ? `https://www.swiggy.com/instamart/search?query=${encodedQuery}` : "https://www.swiggy.com/instamart";
+        if (store === 'blinkit') {
+          targetUrl = `https://blinkit.com/s/?q=${encodedQuery}`;
+        } else if (store === 'zepto') {
+          targetUrl = `https://www.zeptonow.com/search?q=${encodedQuery}`;
+        } else {
+          targetUrl = `https://www.swiggy.com/instamart/search?query=${encodedQuery}`;
+        }
       }
 
-      // Android Fallback & Native Browser Opener
       try {
         const a = document.createElement('a');
         a.href = targetUrl;
