@@ -212,7 +212,7 @@
                   <div class="text-sm font-black ${bestStore === 'instamart' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.instamart.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.instamart.time}</div>
                 </div>
-                <button onclick="openStore('swiggy')" class="mt-2 ${bestStore === 'instamart' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-700 text-slate-200 font-semibold'} text-[10px] py-1 rounded-lg">Buy</button>
+                <button onclick="openStore('swiggy', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'instamart' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-700 text-slate-200 font-semibold'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
               <!-- Blinkit -->
@@ -225,7 +225,7 @@
                   <div class="text-sm font-black ${bestStore === 'blinkit' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.blinkit.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.blinkit.time}</div>
                 </div>
-                <button onclick="openStore('blinkit')" class="mt-2 ${bestStore === 'blinkit' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-yellow-400 text-slate-950 font-black'} text-[10px] py-1 rounded-lg">Buy</button>
+                <button onclick="openStore('blinkit', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'blinkit' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-yellow-400 text-slate-950 font-black'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
               <!-- Zepto -->
@@ -238,7 +238,7 @@
                   <div class="text-sm font-black ${bestStore === 'zepto' ? 'text-emerald-300' : 'text-white'} mt-0.5">₹${item.stores.zepto.price}</div>
                   <div class="text-[9px] text-slate-400">⚡ ${item.stores.zepto.time}</div>
                 </div>
-                <button onclick="openStore('zepto')" class="mt-2 ${bestStore === 'zepto' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-purple-500 text-white font-black'} text-[10px] py-1 rounded-lg">Buy</button>
+                <button onclick="openStore('zepto', '${encodeURIComponent(item.name)}')" class="mt-2 ${bestStore === 'zepto' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-purple-500 text-white font-black'} text-[10px] py-1 rounded-lg">Buy</button>
               </div>
 
             </div>
@@ -314,14 +314,21 @@
       }
     }
 
-    function openStore(store) {
+    function openStore(store, productName) {
+      const decodedName = decodeURIComponent(productName || '');
+      // Simplify query for store search (e.g. Parachute Coconut Hair Oil)
+      const cleanQuery = encodeURIComponent(decodedName.replace(/\(.*?\)/g, '').trim());
+
+      let targetUrl = '';
       if (store === 'blinkit') {
-        window.location.href = "https://blinkit.com";
+        targetUrl = cleanQuery ? `https://blinkit.com/s/?q=${cleanQuery}` : "https://blinkit.com";
       } else if (store === 'zepto') {
-        window.location.href = "https://www.zeptonow.com";
+        targetUrl = cleanQuery ? `https://www.zeptonow.com/search?q=${cleanQuery}` : "https://www.zeptonow.com";
       } else {
-        window.location.href = "https://www.swiggy.com/instamart";
+        targetUrl = cleanQuery ? `https://www.swiggy.com/instamart/search?query=${cleanQuery}` : "https://www.swiggy.com/instamart";
       }
+
+      window.open(targetUrl, '_system');
     }
 
     // Load initial featured items
