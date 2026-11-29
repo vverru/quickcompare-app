@@ -20,15 +20,12 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: 📱 Setup Android SDK 34
-        uses: android-actions/setup-android@v3
-
       - name: ⚡ Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: 📦 Install Capacitor Dependencies & Sync Native Project
+      - name: 📦 Setup Android Project with Capacitor
         run: |
           cd app
           npm init -y
@@ -37,25 +34,25 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: 🛠️ Build APK (For Direct Phone Testing)
+      - name: 🛠️ Build APK (Installable on Phone)
         run: |
           cd app/android
           chmod +x gradlew
-          ./gradlew assembleRelease || ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
-      - name: 🚀 Build AAB (Google Play Store App Bundle)
+      - name: 🚀 Build AAB (Google Play Store Bundle)
         run: |
           cd app/android
-          ./gradlew bundleRelease || ./gradlew bundleDebug
+          ./gradlew bundleDebug --stacktrace
 
-      - name: 📤 Upload Installable APK File
+      - name: 📤 Upload Installable APK
         uses: actions/upload-artifact@v4
         with:
           name: QuickCompare-Installable-APK
-          path: app/android/app/build/outputs/apk/**/*.apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: 🏆 Upload Play Store Bundle (AAB)
+      - name: 🏆 Upload Play Store AAB Bundle
         uses: actions/upload-artifact@v4
         with:
           name: QuickCompare-PlayStore-AAB
-          path: app/android/app/build/outputs/bundle/**/*.aab
+          path: app/android/app/build/outputs/bundle/debug/app-debug.aab
