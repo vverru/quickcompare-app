@@ -77,6 +77,42 @@ CURATED_CATALOG = [
             "blinkit": {"price": 245, "time": "12 mins", "in_stock": True, "discount": "11% Off"},
             "zepto": {"price": 255, "time": "9 mins", "in_stock": True, "discount": "7% Off"}
         }
+    },
+    {
+        "id": "tender_coconut_1pc",
+        "name": "Fresh Green Tender Coconut (Nariyal)",
+        "weight": "1 pc (approx 250-300ml water)",
+        "mrp": 70,
+        "image": "https://images.unsplash.com/photo-1544378730-8b5104b18790?w=300&auto=format&fit=crop&q=80",
+        "stores": {
+            "zepto": {"price": 54, "time": "8 mins", "in_stock": True, "discount": "22% Off"},
+            "blinkit": {"price": 58, "time": "11 mins", "in_stock": True, "discount": "17% Off"},
+            "instamart": {"price": 62, "time": "14 mins", "in_stock": True, "discount": "11% Off"}
+        }
+    },
+    {
+        "id": "maggi_280g",
+        "name": "Maggi 2-Minute Masala Instant Noodles",
+        "weight": "280 g (Pack of 4)",
+        "mrp": 60,
+        "image": "https://images.unsplash.com/photo-1612927601601-6638404737ce?w=300&auto=format&fit=crop&q=80",
+        "stores": {
+            "blinkit": {"price": 54, "time": "9 mins", "in_stock": True, "discount": "10% Off"},
+            "instamart": {"price": 55, "time": "13 mins", "in_stock": True, "discount": "8% Off"},
+            "zepto": {"price": 57, "time": "8 mins", "in_stock": True, "discount": "5% Off"}
+        }
+    },
+    {
+        "id": "bread_white_400g",
+        "name": "Harvest Gold White Bread",
+        "weight": "400 g",
+        "mrp": 45,
+        "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=300&auto=format&fit=crop&q=80",
+        "stores": {
+            "blinkit": {"price": 40, "time": "10 mins", "in_stock": True, "discount": "₹5 Off"},
+            "zepto": {"price": 42, "time": "7 mins", "in_stock": True, "discount": "₹3 Off"},
+            "instamart": {"price": 45, "time": "12 mins", "in_stock": True, "discount": "0% Off"}
+        }
     }
 ]
 
