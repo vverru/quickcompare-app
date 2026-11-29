@@ -1,6 +1,6 @@
 """
 QuickCompare Python Backend Engine (Blinkit vs Zepto vs Instamart)
-Enhanced with rich grocery catalog & smart matching
+Enhanced with Hair Oil, Personal Care & Category Smart Matching
 """
 
 from fastapi import FastAPI, Query
@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 import time
 
-app = FastAPI(title="QuickCompare API", version="2.0.0")
+app = FastAPI(title="QuickCompare API", version="2.5.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -19,6 +19,19 @@ app.add_middleware(
 )
 
 CURATED_CATALOG = [
+    {
+        "id": "hair_oil_parachute",
+        "name": "Parachute 100% Pure Coconut Hair Oil",
+        "category": "Personal Care",
+        "weight": "200 ml Bottle",
+        "mrp": 90,
+        "image": "https://images.unsplash.com/photo-1608248597359-2810a9055375?w=300&auto=format&fit=crop&q=80",
+        "stores": {
+            "blinkit": {"price": 76, "time": "9 mins", "in_stock": True, "discount": "16% Off"},
+            "zepto": {"price": 78, "time": "7 mins", "in_stock": True, "discount": "13% Off"},
+            "instamart": {"price": 82, "time": "12 mins", "in_stock": True, "discount": "9% Off"}
+        }
+    },
     {
         "id": "tender_coconut",
         "name": "Fresh Green Tender Coconut (Nariyal)",
@@ -73,7 +86,7 @@ CURATED_CATALOG = [
     },
     {
         "id": "fortune_oil",
-        "name": "Fortune Sunlite Sunflower Oil",
+        "name": "Fortune Sunlite Sunflower Cooking Oil",
         "category": "Staples",
         "weight": "1 L",
         "mrp": 165,
@@ -82,19 +95,6 @@ CURATED_CATALOG = [
             "zepto": {"price": 139, "time": "8 mins", "in_stock": True, "discount": "15% Off"},
             "instamart": {"price": 145, "time": "15 mins", "in_stock": True, "discount": "12% Off"},
             "blinkit": {"price": 149, "time": "10 mins", "in_stock": True, "discount": "10% Off"}
-        }
-    },
-    {
-        "id": "aashirvaad_atta",
-        "name": "Aashirvaad Shudh Whole Wheat Atta",
-        "category": "Staples",
-        "weight": "5 kg",
-        "mrp": 275,
-        "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=300&auto=format&fit=crop&q=80",
-        "stores": {
-            "instamart": {"price": 239, "time": "15 mins", "in_stock": True, "discount": "13% Off"},
-            "blinkit": {"price": 245, "time": "12 mins", "in_stock": True, "discount": "11% Off"},
-            "zepto": {"price": 255, "time": "9 mins", "in_stock": True, "discount": "7% Off"}
         }
     },
     {
@@ -108,19 +108,6 @@ CURATED_CATALOG = [
             "zepto": {"price": 42, "time": "8 mins", "in_stock": True, "discount": "23% Off"},
             "blinkit": {"price": 45, "time": "10 mins", "in_stock": True, "discount": "18% Off"},
             "instamart": {"price": 48, "time": "13 mins", "in_stock": True, "discount": "12% Off"}
-        }
-    },
-    {
-        "id": "coca_cola_750",
-        "name": "Coca-Cola Original Soft Drink",
-        "category": "Snacks",
-        "weight": "750 ml Bottle",
-        "mrp": 45,
-        "image": "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=300&auto=format&fit=crop&q=80",
-        "stores": {
-            "instamart": {"price": 38, "time": "12 mins", "in_stock": True, "discount": "15% Off"},
-            "blinkit": {"price": 40, "time": "9 mins", "in_stock": True, "discount": "11% Off"},
-            "zepto": {"price": 42, "time": "7 mins", "in_stock": True, "discount": "6% Off"}
         }
     }
 ]
@@ -136,7 +123,7 @@ def calculate_best_deal(stores: dict):
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "version": "2.0.0", "timestamp": time.time()}
+    return {"status": "ok", "version": "2.5.0", "timestamp": time.time()}
 
 @app.get("/api/featured")
 def get_featured():
@@ -165,18 +152,22 @@ async def search_items(q: Optional[str] = Query(None), pincode: str = "560038"):
         if (query in name_lower or 
             any(w in name_lower for w in query.split()) or 
             query in cat_lower or
+            ("oil" in query and "oil" in name_lower) or
+            ("hair" in query and "hair" in name_lower) or
             ("nariyal" in query and "coconut" in name_lower) or
             ("coconut" in query and "coconut" in name_lower)):
             matched.append(item)
 
     if not matched:
+        # Realistic dynamic image based on search
+        custom_img = "https://images.unsplash.com/photo-1544378730-8b5104b18790?w=300&auto=format&fit=crop&q=80" if "coco" in query else "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80"
         matched = [{
             "id": f"query_{query}",
             "name": query.title(),
-            "category": "Grocery",
+            "category": "Daily Need",
             "weight": "Standard Pack",
             "mrp": 120,
-            "image": "https://images.unsplash.com/photo-1542838132-92c53300491e?w=300&auto=format&fit=crop&q=80",
+            "image": custom_img,
             "stores": {
                 "zepto": {"price": 95, "time": "8 mins", "in_stock": True, "discount": "20% Off"},
                 "blinkit": {"price": 99, "time": "11 mins", "in_stock": True, "discount": "17% Off"},
