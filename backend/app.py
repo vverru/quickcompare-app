@@ -1,6 +1,6 @@
 """
 QuickCompare Python Backend Engine (Blinkit vs Zepto vs Instamart)
-Enhanced with Hair Oil, Personal Care & Category Smart Matching
+Smart Search Ranking Engine
 """
 
 from fastapi import FastAPI, Query
@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 import time
 
-app = FastAPI(title="QuickCompare API", version="2.5.0")
+app = FastAPI(title="QuickCompare API", version="3.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -23,6 +23,7 @@ CURATED_CATALOG = [
         "id": "hair_oil_parachute",
         "name": "Parachute 100% Pure Coconut Hair Oil",
         "category": "Personal Care",
+        "tags": ["coconut hair oil", "hair oil", "parachute oil", "coconut oil", "tel"],
         "weight": "200 ml Bottle",
         "mrp": 90,
         "image": "https://images.unsplash.com/photo-1608248597359-2810a9055375?w=300&auto=format&fit=crop&q=80",
@@ -34,8 +35,9 @@ CURATED_CATALOG = [
     },
     {
         "id": "tender_coconut",
-        "name": "Fresh Green Tender Coconut (Nariyal)",
+        "name": "Fresh Green Tender Coconut (Pani Nariyal)",
         "category": "Fruits & Veggies",
+        "tags": ["tender coconut", "coconut water", "green coconut", "nariyal pani", "fresh nariyal"],
         "weight": "1 pc (250-300ml water)",
         "mrp": 70,
         "image": "https://images.unsplash.com/photo-1544378730-8b5104b18790?w=300&auto=format&fit=crop&q=80",
@@ -46,9 +48,24 @@ CURATED_CATALOG = [
         }
     },
     {
+        "id": "fortune_oil",
+        "name": "Fortune Sunlite Refined Sunflower Oil",
+        "category": "Staples",
+        "tags": ["fortune oil", "cooking oil", "sunflower oil", "refined oil"],
+        "weight": "1 L Pouch",
+        "mrp": 165,
+        "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300&auto=format&fit=crop&q=80",
+        "stores": {
+            "zepto": {"price": 139, "time": "8 mins", "in_stock": True, "discount": "15% Off"},
+            "instamart": {"price": 145, "time": "15 mins", "in_stock": True, "discount": "12% Off"},
+            "blinkit": {"price": 149, "time": "10 mins", "in_stock": True, "discount": "10% Off"}
+        }
+    },
+    {
         "id": "amul_butter",
         "name": "Amul Pasteurised Butter",
         "category": "Dairy",
+        "tags": ["butter", "amul butter", "makhan"],
         "weight": "500 g",
         "mrp": 285,
         "image": "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=300&auto=format&fit=crop&q=80",
@@ -62,6 +79,7 @@ CURATED_CATALOG = [
         "id": "amul_taaza",
         "name": "Amul Taaza Toned Milk",
         "category": "Dairy",
+        "tags": ["milk", "amul milk", "taaza", "doodh"],
         "weight": "500 ml",
         "mrp": 28,
         "image": "https://images.unsplash.com/photo-1550583724-b2692b85b150?w=300&auto=format&fit=crop&q=80",
@@ -73,8 +91,9 @@ CURATED_CATALOG = [
     },
     {
         "id": "maggi_noodles",
-        "name": "Maggi 2-Minute Masala Noodles",
+        "name": "Maggi 2-Minute Masala Instant Noodles",
         "category": "Snacks",
+        "tags": ["maggi", "noodles", "instant noodles", "masala noodles"],
         "weight": "280 g (Pack of 4)",
         "mrp": 60,
         "image": "https://images.unsplash.com/photo-1612927601601-6638404737ce?w=300&auto=format&fit=crop&q=80",
@@ -85,22 +104,10 @@ CURATED_CATALOG = [
         }
     },
     {
-        "id": "fortune_oil",
-        "name": "Fortune Sunlite Sunflower Cooking Oil",
-        "category": "Staples",
-        "weight": "1 L",
-        "mrp": 165,
-        "image": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=300&auto=format&fit=crop&q=80",
-        "stores": {
-            "zepto": {"price": 139, "time": "8 mins", "in_stock": True, "discount": "15% Off"},
-            "instamart": {"price": 145, "time": "15 mins", "in_stock": True, "discount": "12% Off"},
-            "blinkit": {"price": 149, "time": "10 mins", "in_stock": True, "discount": "10% Off"}
-        }
-    },
-    {
         "id": "white_eggs_6",
         "name": "Farm Fresh White Eggs",
         "category": "Dairy",
+        "tags": ["eggs", "anda", "white eggs", "poultry"],
         "weight": "Pack of 6",
         "mrp": 55,
         "image": "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=300&auto=format&fit=crop&q=80",
@@ -123,7 +130,7 @@ def calculate_best_deal(stores: dict):
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "version": "2.5.0", "timestamp": time.time()}
+    return {"status": "ok", "version": "3.0.0", "timestamp": time.time()}
 
 @app.get("/api/featured")
 def get_featured():
@@ -145,29 +152,56 @@ async def search_items(q: Optional[str] = Query(None), pincode: str = "560038"):
     if not query:
         return get_featured()
 
-    matched = []
+    # Intelligent scoring system for exact match
+    scored_items = []
     for item in CURATED_CATALOG:
+        score = 0
         name_lower = item["name"].lower()
-        cat_lower = item.get("category", "").lower()
-        if (query in name_lower or 
-            any(w in name_lower for w in query.split()) or 
-            query in cat_lower or
-            ("oil" in query and "oil" in name_lower) or
-            ("hair" in query and "hair" in name_lower) or
-            ("nariyal" in query and "coconut" in name_lower) or
-            ("coconut" in query and "coconut" in name_lower)):
-            matched.append(item)
+        tags = [t.lower() for t in item.get("tags", [])]
 
+        # Specific hair oil check
+        if "hair oil" in query or "hair" in query:
+            if "hair oil" in name_lower or "hair oil" in tags:
+                score += 100
+            elif "sunflower" in name_lower or "cooking" in name_lower:
+                score = -50  # Penalize cooking oil when searching for hair oil!
+
+        # Specific coconut water / nariyal check
+        if ("tender" in query or "pani" in query or (query == "coconut") or (query == "nariyal")):
+            if "tender" in name_lower:
+                score += 80
+
+        # Substring / Tag matches
+        if query in name_lower:
+            score += 50
+        for tag in tags:
+            if query == tag:
+                score += 70
+            elif query in tag:
+                score += 30
+
+        # Word-by-word match
+        query_words = query.split()
+        matched_words = sum(1 for w in query_words if w in name_lower or any(w in t for t in tags))
+        if matched_words == len(query_words):
+            score += 40
+
+        if score > 0:
+            scored_items.append((score, item))
+
+    # Sort descending by score
+    scored_items.sort(key=lambda x: x[0], reverse=True)
+    matched = [item for score, item in scored_items]
+
+    # Dynamic fallback only if nothing scored
     if not matched:
-        # Realistic dynamic image based on search
-        custom_img = "https://images.unsplash.com/photo-1544378730-8b5104b18790?w=300&auto=format&fit=crop&q=80" if "coco" in query else "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=300&auto=format&fit=crop&q=80"
         matched = [{
             "id": f"query_{query}",
             "name": query.title(),
             "category": "Daily Need",
             "weight": "Standard Pack",
             "mrp": 120,
-            "image": custom_img,
+            "image": "https://images.unsplash.com/photo-1608248597359-2810a9055375?w=300&auto=format&fit=crop&q=80",
             "stores": {
                 "zepto": {"price": 95, "time": "8 mins", "in_stock": True, "discount": "20% Off"},
                 "blinkit": {"price": 99, "time": "11 mins", "in_stock": True, "discount": "17% Off"},
