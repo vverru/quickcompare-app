@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QuickCompare</string>
+    <string name="title_activity_main">QuickCompare</string>
+    <string name="package_name">com.quickcompare.app</string>
+    <string name="custom_url_scheme">com.quickcompare.app</string>
+</resources>
