@@ -183,8 +183,11 @@
 
             <!-- Product Header -->
             <div class="flex items-center gap-3">
-              <div class="w-16 h-16 bg-white rounded-xl p-1.5 flex items-center justify-center flex-shrink-0 shadow-md">
-                <img src="${item.image}" alt="${item.name}" class="max-h-full object-contain rounded-lg">
+              <div class="w-16 h-16 bg-slate-800 rounded-xl p-1 flex items-center justify-center flex-shrink-0 shadow-md border border-slate-700/80 overflow-hidden relative">
+                <span class="text-2xl absolute">${item.emoji || '🛒'}</span>
+                <img src="${item.image}" alt="${item.name}" 
+                     class="w-full h-full object-cover rounded-lg relative z-10" 
+                     onerror="this.style.display='none'">
               </div>
               <div class="flex-1 min-w-0">
                 <h2 class="text-xs font-bold text-white truncate leading-tight">${item.name}</h2>
